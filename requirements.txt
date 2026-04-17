@@ -1,0 +1,9 @@
+flask
+flask-cors
+selenium
+undetected-chromedriver
+pyautogui
+openai
+google-generativeai
+python-dotenv
+# Add deepseek if needed, but it often uses openai client

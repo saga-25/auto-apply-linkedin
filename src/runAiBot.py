@@ -1290,7 +1290,7 @@ def log_revisit_event_to_markdown(
     job application log.
     """
     try:
-        log_file_path = os.path.join(os.path.dirname(__file__), "job_revisit_log.md")
+        log_file_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "logs", "job_revisit_log.md")
         processed_at = date_processed or datetime.now()
         listed_at = date_listed.strftime("%Y-%m-%d %H:%M:%S") if isinstance(date_listed, datetime) else "Unknown"
         detail_text = re.sub(r"\s+", " ", str(details).strip())
@@ -1605,7 +1605,7 @@ def log_application_to_markdown(
     try:
         # Define log file path
         log_file_path = os.path.join(
-            os.path.dirname(__file__), "job_application_log.md"
+            os.path.dirname(os.path.dirname(__file__)), "logs", "job_application_log.md"
         )
 
         # Format date for header and entry

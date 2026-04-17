@@ -30,10 +30,10 @@ def check_list(var: list, var_name: str, options: list=[], min_length: int=0) ->
 from config.personals import *
 def validate_personals() -> None | ValueError | TypeError:
     '''
-    Validates all variables in the `/config/personals.py` file.
+    Validates all variables in the `src/config/personals.py` file.
     '''
     global __validation_file_path
-    __validation_file_path = "config/personals.py"
+    __validation_file_path = "src/config/personals.py"
 
     check_string(first_name, "first_name", min_length=1)
     check_string(middle_name, "middle_name")
@@ -57,10 +57,10 @@ def validate_personals() -> None | ValueError | TypeError:
 from config.questions import *
 def validate_questions() -> None | ValueError | TypeError:
     '''
-    Validates all variables in the `/config/questions.py` file.
+    Validates all variables in the `src/config/questions.py` file.
     '''
     global __validation_file_path
-    __validation_file_path = "config/questions.py"
+    __validation_file_path = "src/config/questions.py"
 
     check_string(default_resume_path, "default_resume_path")
     check_string(years_of_experience, "years_of_experience")
@@ -85,10 +85,10 @@ def validate_questions() -> None | ValueError | TypeError:
 from config.search import *
 def validate_search() -> None | ValueError | TypeError:
     '''
-    Validates all variables in the `/config/search.py` file.
+    Validates all variables in the `src/config/search.py` file.
     '''
     global __validation_file_path
-    __validation_file_path = "config/search.py"
+    __validation_file_path = "src/config/search.py"
 
     check_list(search_terms, "search_terms", min_length=1)
     check_string(search_location, "search_location")
@@ -130,10 +130,10 @@ def validate_search() -> None | ValueError | TypeError:
 from config.secrets import *
 def validate_secrets() -> None | ValueError | TypeError:
     '''
-    Validates all variables in the `/config/secrets.py` file.
+    Validates all variables in the `src/config/secrets.py` file.
     '''
     global __validation_file_path
-    __validation_file_path = "config/secrets.py"
+    __validation_file_path = "src/config/secrets.py"
 
     check_string(username, "username", min_length=5)
     check_string(password, "password", min_length=5)
@@ -158,10 +158,10 @@ def validate_secrets() -> None | ValueError | TypeError:
 from config.settings import *
 def validate_settings() -> None | ValueError | TypeError:
     '''
-    Validates all variables in the `/config/settings.py` file.
+    Validates all variables in the `src/config/settings.py` file.
     '''
     global __validation_file_path
-    __validation_file_path = "config/settings.py"
+    __validation_file_path = "src/config/settings.py"
 
     check_boolean(close_tabs, "close_tabs")
     check_boolean(follow_companies, "follow_companies")

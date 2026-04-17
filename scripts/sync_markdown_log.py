@@ -5,8 +5,9 @@ import os
 
 
 def sync_log():
-    csv_path = r'c:/Users/Priyanka/Desktop/VSCode/Copilot/Auto_job_applier_linkedIn/all excels/all_applied_applications_history.csv'
-    log_path = r'c:/Users/Priyanka/Desktop/VSCode/Copilot/Auto_job_applier_linkedIn/job_application_log.md'
+    base_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    csv_path = os.path.join(base_path, 'data', 'excels', 'all_applied_applications_history.csv')
+    log_path = os.path.join(base_path, 'logs', 'job_application_log.md')
 
     if not os.path.exists(csv_path):
         print("CSV not found")

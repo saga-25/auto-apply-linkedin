@@ -9,6 +9,11 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta
 
+# Ensure src is in path
+import sys
+import os
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'src')))
+
 # Prevent Chrome driver initialization during testing
 os.environ["SKIP_CHROME_DRIVER"] = "1"
 

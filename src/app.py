@@ -7,7 +7,8 @@ import os
 app = Flask(__name__)
 CORS(app)
 
-PATH = 'all excels/'
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PATH = os.path.join(BASE_DIR, 'data', 'excels', '')
 
 @app.route('/')
 def home():

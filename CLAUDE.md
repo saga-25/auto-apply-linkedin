@@ -1,23 +1,36 @@
-# Behavioral Guidelines (Condensed)
+# 🤖 LinkedIn Auto Job Applier Bot
 
-These guidelines prioritize correctness and simplicity over speed.
+## Project Overview
+Automated LinkedIn job application bot that uses AI to answer application questions.
 
-## 1. Core Principles
-- **Think Before Coding**: Don't assume. Surface tradeoffs and interpretations. If uncertain, ask.
-- **Simplicity First**: Minimum code to solve the problem. No speculative features or abstractions.
-- **Surgical Changes**: Touch only necessary lines. Match existing style. Don't refactor what isn't broken.
-- **Clean Up**: Remove orphans (imports/vars/fns) created by your changes, but leave pre-existing dead code.
+## Repository Structure
+- `src/`: Core application logic
+  - `config/`: Configuration files (Personal info, secrets, settings)
+  - `modules/`: Helper modules (Selenium helpers, AI connectors)
+  - `templates/`: HTML templates for the web dashboard
+  - `app.py`: Flask web application for tracking
+  - `runAiBot.py`: Main bot entry point
+- `data/`: Data assets (CSV history, resumes)
+- `logs/`: Application logs and screenshots
+- `tests/`: Unit and integration tests
+- `scripts/`: Utility scripts (log syncing)
+- `docs/`: Project documentation
 
-## 2. Methodology
-- **Goal-Driven**: Define success criteria before coding.
-- **Incremental**: Break multi-step tasks into verifiable steps.
-- **TDD Preferred**: Write a failing test/repro-case first for bugs or non-trivial features.
-- **Self-Verification**: Ensure tests pass before claiming work is done.
+## Build & Run Commands
+- **Install Dependencies**: `pip install -r requirements.txt`
+- **Run Bot**: `python src/runAiBot.py`
+- **Run Dashboard**: `python src/app.py`
+- **Sync Logs**:
+  - `python scripts/sync_markdown_log.py`
+  - `python scripts/sync_skipped_log.py`
 
-## 3. Communication
-- If a simpler approach exists, propose it. Push back on overcomplication.
-- If something is unclear, stop and name the confusion immediately.
-- Use senior-engineer judgment: "Is this unnecessarily complex?" If yes, rewrite.
+## Testing
+- **Run all tests**: `python -m unittest discover tests`
+- **Run specific test**: `python tests/test_revisit_simple.py`
+- *Note: Tests automatically add `src/` to `sys.path`.*
 
----
-*Note: This file replaces previous instruction sets including mandatory skill hooks.*
+## Guidelines
+- Follow the modular structure: Logic in `modules/`, config in `config/`.
+- Maintain path-agnostic code using `os.path` relative to `__file__`.
+- Do not commit sensitive files listed in `.gitignore`.
+- Every production fix should have a corresponding test in `tests/`.

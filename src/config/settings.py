@@ -18,13 +18,13 @@ cycle_date_posted = True
 stop_date_cycle_at_24hr = True
 
 
-generated_resume_path = "all resumes/"
+generated_resume_path = "data/resumes/"
 
 
 # Application Settings
-file_name = "all excels/all_applied_applications_history.csv"
-failed_file_name = "all excels/all_failed_applications_history.csv"
-skipped_file_name = "all excels/all_skipped_applications_history.csv"
+file_name = "data/excels/all_applied_applications_history.csv"
+failed_file_name = "data/excels/all_failed_applications_history.csv"
+skipped_file_name = "data/excels/all_skipped_applications_history.csv"
 logs_folder_path = "logs/"
 
 # Revisit failed jobs toggle

@@ -4,8 +4,9 @@ from collections import defaultdict
 import os
 
 def sync_log():
-    csv_path = r'c:/Users/Priyanka/Desktop/VSCode/Copilot/Auto_job_applier_linkedIn/all excels/all_skipped_applications_history.csv'
-    log_path = r'c:/Users/Priyanka/Desktop/VSCode/Copilot/Auto_job_applier_linkedIn/jobs_skipped_log.md'
+    base_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    csv_path = os.path.join(base_path, 'data', 'excels', 'all_skipped_applications_history.csv')
+    log_path = os.path.join(base_path, 'logs', 'jobs_skipped_log.md')
     
     if not os.path.exists(csv_path):
         print("CSV not found")

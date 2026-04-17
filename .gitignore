@@ -1,25 +1,35 @@
+# Python
 __pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.env
+
+# IDEs
 .vscode/
 .idea/
-.venv/
-.DS_Store
 
-# Data files
-all excels/
-all resumes/
+# Data and Logs
+data/
 logs/
 tmp/
 scratch/
 old/
 
-# Sensitive config
-config/secrets.py
-config/personals.py
-config/apikeys.py
+# Tests
+tests/data/
+
+# Sensitive Configuration
+src/config/secrets.py
+src/config/personals.py
+src/config/apikeys.py
 secrets.py
 apikeys.py
 
-# Log files
+# OS
+.DS_Store
+
+# Logs in root (legacy)
 job_application_log.md
 job_revisit_log.md
 jobs_skipped_log.md
