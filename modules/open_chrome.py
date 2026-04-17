@@ -1,25 +1,9 @@
-'''
-Author:     Sai Vignesh Golla
-LinkedIn:   https://www.linkedin.com/in/saivigneshgolla/
-
-Copyright (C) 2024 Sai Vignesh Golla
-
-License:    GNU Affero General Public License
-            https://www.gnu.org/licenses/agpl-3.0.en.html
-            
-GitHub:     https://github.com/GodsScion/Auto_job_applier_linkedIn
-
-Support me: https://github.com/sponsors/GodsScion
-
-version:    26.01.20.5.08
-'''
-
 from modules.helpers import get_default_temp_profile, make_directories
 from config.settings import run_in_background, stealth_mode, disable_extensions, safe_mode, file_name, failed_file_name, logs_folder_path, generated_resume_path
 from config.questions import default_resume_path
 if stealth_mode:
     import undetected_chromedriver as uc
-else: 
+else:
     from selenium import webdriver
     from selenium.webdriver.chrome.options import Options
     # from selenium.webdriver.chrome.service import Service
@@ -29,6 +13,7 @@ from modules.helpers import find_default_profile_directory, critical_error_log, 
 from selenium.common.exceptions import SessionNotCreatedException
 
 def createChromeSession(isRetry: bool = False):
+    print_lg(f"Creating Chrome session (retry={isRetry}, background={run_in_background}, stealth={stealth_mode}, safe_mode={safe_mode})")
     make_directories([file_name,failed_file_name,logs_folder_path+"/screenshots",default_resume_path,generated_resume_path+"/temp"])
     # Set up WebDriver with Chrome Profile
     options = uc.ChromeOptions() if stealth_mode else Options()
@@ -37,39 +22,51 @@ def createChromeSession(isRetry: bool = False):
 
     print_lg("IF YOU HAVE MORE THAN 10 TABS OPENED, PLEASE CLOSE OR BOOKMARK THEM! Or it's highly likely that application will just open browser and not do anything!")
     profile_dir = find_default_profile_directory()
-    if isRetry:
-        print_lg("Will login with a guest profile, browsing history will not be saved in the browser!")
-    elif profile_dir and not safe_mode:
+    if profile_dir and not safe_mode and not isRetry:
+        print_lg(f"Using existing Chrome profile directory: {profile_dir}")
         options.add_argument(f"--user-data-dir={profile_dir}")
     else:
-        print_lg("Logging in with a guest profile, Web history will not be saved!")
-        options.add_argument(f"--user-data-dir={get_default_temp_profile()}")
+        temp_profile_dir = get_default_temp_profile()
+        if isRetry:
+            print_lg("Will login with a fresh guest profile, browsing history will not be saved in the browser!")
+        else:
+            print_lg("Logging in with a guest profile, Web history will not be saved!")
+        print_lg(f"Using temporary Chrome profile directory: {temp_profile_dir}")
+        options.add_argument(f"--user-data-dir={temp_profile_dir}")
     if stealth_mode:
-        # try: 
+        # try:
         #     driver = uc.Chrome(driver_executable_path="C:\\Program Files\\Google\\Chrome\\chromedriver-win64\\chromedriver.exe", options=options)
-        # except (FileNotFoundError, PermissionError) as e: 
-        #     print_lg("(Undetected Mode) Got '{}' when using pre-installed ChromeDriver.".format(type(e).__name__)) 
+        # except (FileNotFoundError, PermissionError) as e:
+        #     print_lg("(Undetected Mode) Got '{}' when using pre-installed ChromeDriver.".format(type(e).__name__))
             print_lg("Downloading Chrome Driver... This may take some time. Undetected mode requires download every run!")
-            driver = uc.Chrome(options=options)
+            driver = uc.Chrome(options=options, version_main=146)
     else: driver = webdriver.Chrome(options=options) #, service=Service(executable_path="C:\\Program Files\\Google\\Chrome\\chromedriver-win64\\chromedriver.exe"))
     driver.maximize_window()
     wait = WebDriverWait(driver, 5)
     actions = ActionChains(driver)
     return options, driver, actions, wait
 
-try:
-    options, driver, actions, wait = None, None, None, None
-    options, driver, actions, wait = createChromeSession()
-except SessionNotCreatedException as e:
-    critical_error_log("Failed to create Chrome Session, retrying with guest profile", e)
-    options, driver, actions, wait = createChromeSession(True)
-except Exception as e:
-    msg = 'Seems like Google Chrome is out dated. Update browser and try again! \n\n\nIf issue persists, try Safe Mode. Set, safe_mode = True in config.py \n\nPlease check GitHub discussions/support for solutions https://github.com/GodsScion/Auto_job_applier_linkedIn \n                                   OR \nReach out in discord ( https://discord.gg/fFp7uUzWCY )'
-    if isinstance(e,TimeoutError): msg = "Couldn't download Chrome-driver. Set stealth_mode = False in config!"
-    print_lg(msg)
-    critical_error_log("In Opening Chrome", e)
-    from pyautogui import alert
-    alert(msg, "Error in opening chrome")
-    try: driver.quit()
-    except NameError: exit()
-    
+import os as _os
+if _os.environ.get("SKIP_CHROME_DRIVER") != "1":
+    try:
+        options, driver, actions, wait = None, None, None, None
+        options, driver, actions, wait = createChromeSession()
+    except SessionNotCreatedException as e:
+        critical_error_log("Failed to create Chrome Session, retrying with guest profile", e)
+        options, driver, actions, wait = createChromeSession(True)
+    except Exception as e:
+        msg = 'Seems like Google Chrome is out dated. Update browser and try again! \n\n\nIf issue persists, try Safe Mode. Set, safe_mode = True in config.py'
+        if isinstance(e,TimeoutError): msg = "Couldn't download Chrome-driver. Set stealth_mode = False in config!"
+        print_lg(msg)
+        critical_error_log("In Opening Chrome", e)
+        print_lg(f"\nCRITICAL ERROR DETAILS:\n{str(e)}\n\n")
+        try: driver.quit()
+        except NameError: pass
+        raise e
+else:
+    # Testing mode: create mock objects without launching Chrome
+    from unittest.mock import MagicMock
+    options = MagicMock()
+    driver = MagicMock()
+    actions = MagicMock()
+    wait = MagicMock()

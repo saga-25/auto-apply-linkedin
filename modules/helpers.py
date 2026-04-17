@@ -1,26 +1,13 @@
-'''
-Author:     Sai Vignesh Golla
-LinkedIn:   https://www.linkedin.com/in/saivigneshgolla/
-
-Copyright (C) 2024 Sai Vignesh Golla
-
-License:    GNU Affero General Public License
-            https://www.gnu.org/licenses/agpl-3.0.en.html
-            
-GitHub:     https://github.com/GodsScion/Auto_job_applier_linkedIn
-
-Support me: https://github.com/sponsors/GodsScion
-
-version:    26.01.20.5.08
-'''
-
-
 # Imports
 
 import os
 import sys
 import json
 import pathlib
+import tempfile
+import uuid
+import logging
+from logging.handlers import RotatingFileHandler
 
 from time import sleep
 from random import randint
@@ -28,8 +15,7 @@ from datetime import datetime, timedelta
 from pyautogui import alert
 from pprint import pprint
 
-from config.settings import logs_folder_path
-
+from config.settings import logs_folder_path, run_in_background
 
 
 #### Common functions ####
@@ -42,7 +28,7 @@ def make_directories(paths: list[str]) -> None:
     for path in paths:
         path = os.path.expanduser(path) # Expands ~ to user's home directory
         path = path.replace("//","/")
-        
+
         # If path looks like a file path, get the directory part
         if '.' in os.path.basename(path):
             path = os.path.dirname(path)
@@ -58,13 +44,22 @@ def make_directories(paths: list[str]) -> None:
 
 
 def get_default_temp_profile() -> str:
-    # Thanks to https://github.com/vinodbavage31 for suggestion!
+    """
+    Return a fresh temporary Chrome profile directory.
+
+    Reusing a fixed user-data-dir can fail if Chrome crashed or is still
+    holding the profile lock. A unique temp folder avoids that retry loop.
+    """
     home = pathlib.Path.home()
     if sys.platform.startswith('win'):
-        return "--user-data-dir=C:\\temp\\auto-job-apply-profile"
+        base_dir = pathlib.Path(tempfile.gettempdir())
     elif sys.platform.startswith('linux'):
-        return str(home / ".auto-job-apply-profile")
-    return str(home / "Library" / "Application Support" / "Google" / "Chrome" / "auto-job-apply-profile")
+        base_dir = home
+    else:
+        base_dir = home / "Library" / "Application Support" / "Google" / "Chrome"
+
+    profile_dir = base_dir / f"auto-job-apply-profile-{os.getpid()}-{uuid.uuid4().hex}"
+    return str(profile_dir)
 
 
 def find_default_profile_directory() -> str | None:
@@ -74,9 +69,9 @@ def find_default_profile_directory() -> str | None:
 
     Returns the absolute path as a string, or None if the path is not found.
     '''
-    
+
     home = pathlib.Path.home()
-    
+
     # Windows
     if sys.platform.startswith('win'):
         paths = [
@@ -102,9 +97,8 @@ def find_default_profile_directory() -> str | None:
     for path_str in paths:
         if os.path.exists(path_str):
             return path_str
-            
+
     return None
-#>
 
 
 #< Logging related
@@ -128,6 +122,41 @@ def get_log_path():
 
 
 __logs_file_path = get_log_path()
+__debug_log_path = os.path.join(os.path.dirname(__logs_file_path), "debug.log")
+__debug_logger = None
+
+
+def _get_debug_logger() -> logging.Logger:
+    global __debug_logger
+    if __debug_logger is not None:
+        return __debug_logger
+
+    logger = logging.getLogger("auto_job_apply.debug")
+    logger.setLevel(logging.DEBUG)
+    logger.propagate = False
+    if not logger.handlers:
+        os.makedirs(os.path.dirname(__debug_log_path), exist_ok=True)
+        handler = RotatingFileHandler(__debug_log_path, maxBytes=1_000_000, backupCount=3, encoding="utf-8")
+        handler.setLevel(logging.DEBUG)
+        handler.setFormatter(logging.Formatter("%(asctime)s | %(levelname)s | %(message)s"))
+        logger.addHandler(handler)
+    __debug_logger = logger
+    return logger
+
+
+def debug_log(message: str, **context) -> None:
+    """
+    Write structured debug breadcrumbs to logs/debug.log.
+    """
+    try:
+        logger = _get_debug_logger()
+        if context:
+            extras = " | ".join(f"{k}={v}" for k, v in context.items())
+            logger.debug("%s | %s", message, extras)
+        else:
+            logger.debug(message)
+    except Exception:
+        pass
 
 
 def print_lg(*msgs: str | dict, end: str = "\n", pretty: bool = False, flush: bool = False, from_critical: bool = False) -> None:
@@ -141,17 +170,19 @@ def print_lg(*msgs: str | dict, end: str = "\n", pretty: bool = False, flush: bo
                 file.write(str(message) + end)
     except Exception as e:
         trail = f'Skipped saving this message: "{message}" to log.txt!' if from_critical else "We'll try one more time to log..."
-        alert(f"log.txt in {logs_folder_path} is open or is occupied by another program! Please close it! {trail}", "Failed Logging")
+        if not run_in_background:
+            alert(f"log.txt in {logs_folder_path} is open or is occupied by another program! Please close it! {trail}", "Failed Logging")
+        else:
+            print(f"CRITICAL: Failed logging to {logs_folder_path}. {trail}")
         if not from_critical:
             critical_error_log("Log.txt is open or is occupied by another program!", e)
-#>
 
 
 def buffer(speed: int=0) -> None:
     '''
     Function to wait within a period of selected random range.
     * Will not wait if input `speed <= 0`
-    * Will wait within a random range of 
+    * Will wait within a random range of
       - `0.6 to 1.0 secs` if `1 <= speed < 2`
       - `1.0 to 1.8 secs` if `2 <= speed < 3`
       - `1.8 to speed secs` if `3 <= speed`
@@ -164,7 +195,7 @@ def buffer(speed: int=0) -> None:
         return sleep(randint(10,18)*0.1)
     else:
         return sleep(randint(18,round(speed)*10)*0.1)
-    
+
 
 def manual_login_retry(is_logged_in: callable, limit: int = 2) -> None:
     '''
@@ -174,14 +205,20 @@ def manual_login_retry(is_logged_in: callable, limit: int = 2) -> None:
     while not is_logged_in():
         from pyautogui import alert
         print_lg("Seems like you're not logged in!")
+        try:
+            print_lg(f"Manual login check: current URL is {driver.current_url}")
+        except Exception:
+            print_lg("Manual login check: unable to read current browser URL.")
         button = "Confirm Login"
         message = 'After you successfully Log In, please click "{}" button below.'.format(button)
         if count > limit:
             button = "Skip Confirmation"
             message = 'If you\'re seeing this message even after you logged in, Click "{}". Seems like auto login confirmation failed!'.format(button)
         count += 1
+        if run_in_background:
+            print_lg("Manual login requested while running in background. This will likely fail.")
+            return
         if alert(message, "Login Required", button) and count > limit: return
-
 
 
 def calculate_date_posted(time_string: str) -> datetime | None | ValueError:
@@ -227,7 +264,7 @@ def calculate_date_posted(time_string: str) -> datetime | None | ValueError:
         except (ValueError, IndexError):
             # Fallback for cases where parsing fails
             pass
-    
+
     # If regex doesn't match, or parsing failed, return None.
     # This will skip jobs where the date can't be determined, preventing crashes.
     return None
@@ -238,9 +275,9 @@ def convert_to_lakhs(value: str) -> str:
     Converts str value to lakhs, no validations are done except for length and stripping.
     Examples:
     * "100000" -> "1.00"
-    * "101,000" -> "10.1," Notice ',' is not removed 
+    * "101,000" -> "10.1," Notice ',' is not removed
     * "50" -> "0.00"
-    * "5000" -> "0.05" 
+    * "5000" -> "0.05"
     '''
     value = value.strip()
     l = len(value)
@@ -274,11 +311,11 @@ def truncate_for_csv(data, max_length: int = 131000, suffix: str = "...[TRUNCATE
     try:
         # Convert data to string
         str_data = str(data) if data is not None else ""
-        
+
         # If within limit, return as-is
         if len(str_data) <= max_length:
             return str_data
-        
+
         # Truncate and add suffix
         truncated = str_data[:max_length - len(suffix)] + suffix
         return truncated

@@ -1,20 +1,3 @@
-'''
-Author:     Sai Vignesh Golla
-LinkedIn:   https://www.linkedin.com/in/saivigneshgolla/
-
-Copyright (C) 2024 Sai Vignesh Golla
-
-License:    GNU Affero General Public License
-            https://www.gnu.org/licenses/agpl-3.0.en.html
-            
-GitHub:     https://github.com/GodsScion/Auto_job_applier_linkedIn
-
-Support me: https://github.com/sponsors/GodsScion
-
-version:    26.01.20.5.08
-'''
-
-
 from config.secrets import *
 from config.settings import showAiErrorAlerts
 from config.personals import ethnicity, gender, disability_status, veteran_status
@@ -78,7 +61,7 @@ def ai_create_openai_client() -> OpenAI:
         print_lg("Creating OpenAI client...")
         if not use_AI:
             raise ValueError("AI is not enabled! Please enable it by setting `use_AI = True` in `secrets.py` in `config` folder.")
-        
+
         client = OpenAI(base_url=llm_api_url, api_key=llm_api_key)
 
         models = ai_get_models_list(client)
@@ -88,7 +71,7 @@ def ai_create_openai_client() -> OpenAI:
             raise ValueError("No models are available!")
         if llm_model not in [model.id for model in models]:
             raise ValueError(f"Model `{llm_model}` is not found!")
-        
+
         print_lg("---- SUCCESSFULLY CREATED OPENAI CLIENT! ----")
         print_lg(f"Using API URL: {llm_api_url}")
         print_lg(f"Using Model: {llm_model}")
@@ -115,7 +98,6 @@ def ai_close_openai_client(client: OpenAI) -> None:
         ai_error_alert("Error occurred while closing OpenAI client.", e)
 
 
-
 # Function to get list of models available in OpenAI API
 def ai_get_models_list(client: OpenAI) -> list[ Model | str]:
     """
@@ -138,10 +120,10 @@ def ai_get_models_list(client: OpenAI) -> list[ Model | str]:
 def model_supports_temperature(model_name: str) -> bool:
     """
     Checks if the specified model supports the temperature parameter.
-    
+
     Args:
         model_name (str): The name of the AI model.
-    
+
     Returns:
         bool: True if the model supports temperature adjustments, otherwise False.
     """
@@ -170,7 +152,7 @@ def ai_completion(client: OpenAI, messages: list[dict], response_format: dict = 
     completion = client.chat.completions.create(**params)
 
     result = ""
-    
+
     # Log response
     if stream:
         print_lg("--STREAMING STARTED")
@@ -184,10 +166,10 @@ def ai_completion(client: OpenAI, messages: list[dict], response_format: dict = 
     else:
         ai_check_error(completion)
         result = completion.choices[0].message.content
-    
+
     if response_format:
         result = convert_to_json(result)
-    
+
     print_lg("\nAI Answer to Question:\n")
     print_lg(result, pretty=response_format)
     return result
@@ -202,27 +184,26 @@ def ai_extract_skills(client: OpenAI, job_description: str, stream: bool = strea
     * Returns a `dict` object representing JSON response
     """
     print_lg("-- EXTRACTING SKILLS FROM JOB DESCRIPTION")
-    try:        
+    try:
         prompt = extract_skills_prompt.format(job_description)
 
         messages = [{"role": "user", "content": prompt}]
-        ##> ------ Dheeraj Deshwal : dheeraj20194@iiitd.ac.in/dheerajdeshwal9811@gmail.com - Bug fix ------
+
         return ai_completion(client, messages, response_format=extract_skills_response_format, stream=stream)
-    ##<
+
     except Exception as e:
         ai_error_alert(f"Error occurred while extracting skills from job description. {apiCheckInstructions}", e)
 
 
-##> ------ Dheeraj Deshwal : dheeraj9811 Email:dheeraj20194@iiitd.ac.in/dheerajdeshwal9811@gmail.com - Feature ------
 def ai_answer_question(
-    client: OpenAI, 
-    question: str, options: list[str] | None = None, question_type: Literal['text', 'textarea', 'single_select', 'multiple_select'] = 'text', 
+    client: OpenAI,
+    question: str, options: list[str] | None = None, question_type: Literal['text', 'textarea', 'single_select', 'multiple_select'] = 'text',
     job_description: str = None, about_company: str = None, user_information_all: str = None,
     stream: bool = stream_output
 ) -> dict | ValueError:
     """
     Function to generate AI-based answers for questions in a form.
-    
+
     Parameters:
     - `client`: OpenAI client instance.
     - `question`: The question being answered.
@@ -232,7 +213,7 @@ def ai_answer_question(
     - `about_company`: Optional company details for context.
     - `user_information_all`: information about you, AI cna use to answer question eg: Resume-like user information.
     - `stream`: Whether to use streaming AI completion.
-    
+
     Returns:
     - `str`: The AI-generated answer.
     """
@@ -253,21 +234,19 @@ def ai_answer_question(
         return response
     except Exception as e:
         ai_error_alert(f"Error occurred while answering question. {apiCheckInstructions}", e)
-##<
 
 
 def ai_gen_experience(
-    client: OpenAI, 
-    job_description: str, about_company: str, 
+    client: OpenAI,
+    job_description: str, about_company: str,
     required_skills: dict, user_experience: dict,
     stream: bool = stream_output
 ) -> dict | ValueError:
     pass
 
 
-
 def ai_generate_resume(
-    client: OpenAI, 
+    client: OpenAI,
     job_description: str, about_company: str, required_skills: dict,
     stream: bool = stream_output
 ) -> dict | ValueError:
@@ -275,11 +254,10 @@ def ai_generate_resume(
     Function to generate resume. Takes in user experience and template info from config.
     '''
     pass
-
 
 
 def ai_generate_coverletter(
-    client: OpenAI, 
+    client: OpenAI,
     job_description: str, about_company: str, required_skills: dict,
     stream: bool = stream_output
 ) -> dict | ValueError:
@@ -289,10 +267,8 @@ def ai_generate_coverletter(
     pass
 
 
-
-##< Evaluation Agents
 def ai_evaluate_resume(
-    client: OpenAI, 
+    client: OpenAI,
     job_description: str, about_company: str, required_skills: dict,
     resume: str,
     stream: bool = stream_output
@@ -300,21 +276,18 @@ def ai_evaluate_resume(
     pass
 
 
-
 def ai_evaluate_resume(
-    client: OpenAI, 
+    client: OpenAI,
     job_description: str, about_company: str, required_skills: dict,
     resume: str,
     stream: bool = stream_output
 ) -> dict | ValueError:
     pass
-
 
 
 def ai_check_job_relevance(
-    client: OpenAI, 
+    client: OpenAI,
     job_description: str, about_company: str,
     stream: bool = stream_output
 ) -> dict:
     pass
-#>

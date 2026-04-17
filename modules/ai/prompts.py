@@ -1,21 +1,19 @@
 """
-Author:     Sai Vignesh Golla
-LinkedIn:   https://www.linkedin.com/in/saivigneshgolla/
 
-Copyright (C) 2024 Sai Vignesh Golla
 
-License:    GNU Affero General Public License
+
+
+
+
             https://www.gnu.org/licenses/agpl-3.0.en.html
-            
-GitHub:     https://github.com/GodsScion/Auto_job_applier_linkedIn
 
-Support me: https://github.com/sponsors/GodsScion
 
-version:    26.01.20.5.08
+
+
+
 """
 
 
-##> Common Response Formats
 array_of_strings = {"type": "array", "items": {"type": "string"}}
 """
 Response schema to represent array of strings `["string1", "string2"]`
@@ -23,7 +21,6 @@ Response schema to represent array of strings `["string1", "string2"]`
 #<
 
 
-##> Extract Skills
 
 # Structure of messages = `[{"role": "user", "content": extract_skills_prompt}]`
 
@@ -108,12 +105,11 @@ Response schema for `extract_skills` function
 """
 #<
 
-##> ------ Dheeraj Deshwal : dheeraj9811 Email:dheeraj20194@iiitd.ac.in/dheerajdeshwal9811@gmail.com - Feature ------
-##> Answer Questions
+
 # Structure of messages = `[{"role": "user", "content": answer_questions_prompt}]`
 
 ai_answer_prompt = """
-You are an intelligent AI assistant filling out a form and answer like human,. 
+You are an intelligent AI assistant filling out a form and answer like human,.
 Respond concisely based on the type of question:
 
 1. If the question asks for **years of experience, duration, or numeric value**, return **only a number** (e.g., "2", "5", "10").
@@ -122,10 +118,10 @@ Respond concisely based on the type of question:
 4. If the question requires a **detailed response**, provide a **well-structured and human-like answer and keep no of character <350 for answering**.
 5. Do **not** repeat the question in your answer.
 6. here is user information to answer the questions if needed:
-**User Information:** 
+**User Information:**
 {}
 
-**QUESTION Strat from here:**  
+**QUESTION Strat from here:**
 {}
 """
 #<

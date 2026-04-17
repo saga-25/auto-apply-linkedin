@@ -1,4 +1,3 @@
-##> ------ Yang Li : MARKYangL - Feature ------
 from config.secrets import *
 from config.settings import showAiErrorAlerts
 from modules.helpers import print_lg, critical_error_log, convert_to_json
@@ -19,23 +18,23 @@ def deepseek_create_client() -> OpenAI | None:
         print_lg("Creating DeepSeek client...")
         if not use_AI:
             raise ValueError("AI is not enabled! Please enable it by setting `use_AI = True` in `secrets.py` in `config` folder.")
-        
-        ##> ------ Tim L : tulxoro - Refactor ------
+
+
         base_url = llm_api_url
-        
+
 
         if base_url.endswith('/'):
             base_url = base_url[:-1]
-        
+
         # Create client with DeepSeek endpoint
         client = OpenAI(base_url=base_url, api_key=llm_api_key)
-        
+
         print_lg("---- SUCCESSFULLY CREATED DEEPSEEK CLIENT! ----")
         print_lg(f"Using API URL: {base_url}")
         print_lg(f"Using Model: {llm_model}")
         print_lg("Check './config/secrets.py' for more details.\n")
         print_lg("---------------------------------------------")
-        ##<
+
         return client
     except Exception as e:
         error_message = f"Error occurred while creating DeepSeek client. Make sure your API connection details are correct."
@@ -65,19 +64,19 @@ def deepseek_completion(client: OpenAI, messages: list[dict], response_format: d
     * Takes in `stream` of type `bool` for streaming output (optional)
     * Returns the response as text or JSON
     '''
-    if not client: 
+    if not client:
         raise ValueError("DeepSeek client is not available!")
-    ##> ------ Tim L : tulxoro - Improvement ------
+
     # Set up parameters for the API call
     params = {
-        
-        "model": llm_model, 
-   
-        "messages": messages, 
+
+        "model": llm_model,
+
+        "messages": messages,
         "stream": stream,
-        "timeout": 30  
+        "timeout": 30
     }
-    
+
     # Add temperature if supported
     if deepseek_model_supports_temperature(llm_model):
         params["temperature"] = temperature
@@ -92,9 +91,9 @@ def deepseek_completion(client: OpenAI, messages: list[dict], response_format: d
         print_lg(f"Using model: {llm_model}")
         print_lg(f"Message count: {len(messages)}")
         completion = client.chat.completions.create(**params)
-    ##<
+
         result = ""
-        
+
         # Process the response
         if stream:
             print_lg("--STREAMING STARTED")
@@ -102,7 +101,7 @@ def deepseek_completion(client: OpenAI, messages: list[dict], response_format: d
                 # Check for errors
                 if chunk.model_extra and chunk.model_extra.get("error"):
                     raise ValueError(f'Error occurred with DeepSeek API: "{chunk.model_extra.get("error")}"')
-                
+
                 chunk_message = chunk.choices[0].delta.content
                 if chunk_message is not None:
                     result += chunk_message
@@ -112,13 +111,13 @@ def deepseek_completion(client: OpenAI, messages: list[dict], response_format: d
             # Check for errors
             if completion.model_extra and completion.model_extra.get("error"):
                 raise ValueError(f'Error occurred with DeepSeek API: "{completion.model_extra.get("error")}"')
-            
+
             result = completion.choices[0].message.content
-        
+
         # Convert to JSON if needed
         if response_format:
             result = convert_to_json(result)
-        
+
         print_lg("\nDeepSeek Answer:\n")
         print_lg(result, pretty=response_format is not None)
         return result
@@ -127,7 +126,7 @@ def deepseek_completion(client: OpenAI, messages: list[dict], response_format: d
         print_lg(f"Full error details: {e.__class__.__name__}: {str(e)}")
         if hasattr(e, 'response'):
             print_lg(f"Response data: {e.response.text if hasattr(e.response, 'text') else e.response}")
-            
+
         # If it's a connection or authentication error, provide more specific guidance
         if "Connection" in str(e):
             print_lg("This might be a network issue. Please check your internet connection.")
@@ -138,7 +137,7 @@ def deepseek_completion(client: OpenAI, messages: list[dict], response_format: d
             print_lg("The requested resource could not be found. The API URL or model name might be incorrect.")
         elif "429" in str(e):
             print_lg("You've exceeded the rate limit. Please wait before making more requests.")
-            
+
         raise ValueError(error_message)
 
 def deepseek_extract_skills(client: OpenAI, job_description: str, stream: bool = stream_output) -> dict | ValueError:
@@ -151,14 +150,14 @@ def deepseek_extract_skills(client: OpenAI, job_description: str, stream: bool =
     '''
     try:
         print_lg("Extracting skills from job description using DeepSeek...")
-        
+
         # Using optimized DeepSeek prompt
         prompt = deepseek_extract_skills_prompt.format(job_description)
         messages = [{"role": "user", "content": prompt}]
-        
+
         # DeepSeek API supports json_object response format
         custom_response_format = {"type": "json_object"}
-        
+
         # Call DeepSeek completion
         result = deepseek_completion(
             client=client,
@@ -166,20 +165,20 @@ def deepseek_extract_skills(client: OpenAI, job_description: str, stream: bool =
             response_format=custom_response_format,
             stream=stream
         )
-        
+
         # Ensure the result is a dictionary
         if isinstance(result, str):
             result = convert_to_json(result)
-            
+
         return result
     except Exception as e:
         critical_error_log("Error occurred while extracting skills with DeepSeek!", e)
         return {"error": str(e)}
 
 def deepseek_answer_question(
-    client: OpenAI, 
-    question: str, options: list[str] | None = None, 
-    question_type: Literal['text', 'textarea', 'single_select', 'multiple_select'] = 'text', 
+    client: OpenAI,
+    question: str, options: list[str] | None = None,
+    question_type: Literal['text', 'textarea', 'single_select', 'multiple_select'] = 'text',
     job_description: str = None, about_company: str = None, user_information_all: str = None,
     stream: bool = stream_output
 ) -> dict | ValueError:
@@ -195,32 +194,32 @@ def deepseek_answer_question(
     '''
     try:
         print_lg(f"Answering question using DeepSeek AI: {question}")
-        
+
         # Prepare user information
         user_info = user_information_all or ""
-        
+
         # Prepare prompt based on question type
         prompt = ai_answer_prompt.format(user_info, question)
-        
+
         # Add options to the prompt if available
         if options and (question_type in ['single_select', 'multiple_select']):
             options_str = "OPTIONS:\n" + "\n".join([f"- {option}" for option in options])
             prompt += f"\n\n{options_str}"
-            
+
             if question_type == 'single_select':
                 prompt += "\n\nPlease select exactly ONE option from the list above."
             else:
                 prompt += "\n\nYou may select MULTIPLE options from the list above if appropriate."
-        
+
         # Add job details for context if available
         if job_description:
             prompt += f"\n\nJOB DESCRIPTION:\n{job_description}"
-        
+
         if about_company:
             prompt += f"\n\nABOUT COMPANY:\n{about_company}"
-        
+
         messages = [{"role": "user", "content": prompt}]
-        
+
         # Call DeepSeek completion
         result = deepseek_completion(
             client=client,
@@ -228,9 +227,8 @@ def deepseek_answer_question(
             temperature=0.1,  # Slight randomness for more natural responses
             stream=stream
         )
-        
+
         return result
     except Exception as e:
         critical_error_log("Error occurred while answering question with DeepSeek!", e)
         return {"error": str(e)}
-##< 

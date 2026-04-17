@@ -1,22 +1,3 @@
-'''
-Author:     Sai Vignesh Golla
-LinkedIn:   https://www.linkedin.com/in/saivigneshgolla/
-
-Copyright (C) 2024 Sai Vignesh Golla
-
-License:    GNU Affero General Public License
-            https://www.gnu.org/licenses/agpl-3.0.en.html
-            
-GitHub:     https://github.com/GodsScion/Auto_job_applier_linkedIn
-
-Support me: https://github.com/sponsors/GodsScion
-
-version:    26.01.20.5.08
-'''
-
-
-
-
 # from config.XdepricatedX import *
 
 __validation_file_path = ""
@@ -37,14 +18,13 @@ def check_string(var: str, var_name: str, options: list=[], min_length: int=0) -
     return True
 
 def check_list(var: list, var_name: str, options: list=[], min_length: int=0) -> bool | TypeError | ValueError:
-    if not isinstance(var, list): 
+    if not isinstance(var, list):
         raise TypeError(f'Invalid input for {var_name}. Expecting a List!')
     if len(var) < min_length: raise ValueError(f'Invalid input for {var_name}. Expecting a List of length at least {min_length}!')
     for element in var:
         if not isinstance(element, str): raise TypeError(f'Invalid input for {var_name}. All elements in the list must be strings!')
         if len(options) > 0 and element not in options: raise ValueError(f'Invalid input for {var_name}. Expecting all elements to be values from {options}. This "{element}" is NOT in options!')
     return True
-
 
 
 from config.personals import *
@@ -62,17 +42,16 @@ def validate_personals() -> None | ValueError | TypeError:
     check_string(phone_number, "phone_number", min_length=10)
 
     check_string(current_city, "current_city")
-    
+
     check_string(street, "street")
     check_string(state, "state")
     check_string(zipcode, "zipcode")
     check_string(country, "country")
-    
+
     check_string(ethnicity, "ethnicity", ["Decline", "Hispanic/Latino", "American Indian or Alaska Native", "Asian", "Black or African American", "Native Hawaiian or Other Pacific Islander", "White", "Other"],  min_length=0)
     check_string(gender, "gender", ["Male", "Female", "Other", "Decline", ""])
     check_string(disability_status, "disability_status", ["Yes", "No", "Decline"])
     check_string(veteran_status, "veteran_status", ["Yes", "No", "Decline"])
-
 
 
 from config.questions import *
@@ -148,8 +127,6 @@ def validate_search() -> None | ValueError | TypeError:
     check_int(current_experience, "current_experience", -1)
 
 
-
-
 from config.secrets import *
 def validate_secrets() -> None | ValueError | TypeError:
     '''
@@ -166,20 +143,16 @@ def validate_secrets() -> None | ValueError | TypeError:
     check_string(llm_api_key, "llm_api_key")
     # check_string(llm_embedding_model, "llm_embedding_model")
     check_boolean(stream_output, "stream_output")
-    
-    ##> ------ Yang Li : MARKYangL - Feature ------
+
+
     # Validate DeepSeek configuration
     check_string(ai_provider, "ai_provider", ["openai", "deepseek"])
 
-    ##> ------ Tim L : tulxoro - Refactor ------
+
     if ai_provider == "deepseek":
         check_string(llm_model, "deepseek_model", ["deepseek-chat", "deepseek-reasoner"])
     else:
         check_string(llm_model, "llm_model")
-    ##<
-
-    ##<
-
 
 
 from config.settings import *
@@ -199,7 +172,7 @@ def validate_settings() -> None | ValueError | TypeError:
     check_boolean(alternate_sortby, "alternate_sortby")
     check_boolean(cycle_date_posted, "cycle_date_posted")
     check_boolean(stop_date_cycle_at_24hr, "stop_date_cycle_at_24hr")
-    
+
     # check_string(generated_resume_path, "generated_resume_path", min_length=1)
 
     check_string(file_name, "file_name", min_length=1)
@@ -216,8 +189,6 @@ def validate_settings() -> None | ValueError | TypeError:
     check_boolean(stealth_mode, "stealth_mode")
 
 
-
-
 def validate_config() -> bool | ValueError | TypeError:
     '''
     Runs all validation functions to validate all variables in the config files.
@@ -232,4 +203,3 @@ def validate_config() -> bool | ValueError | TypeError:
     # validate_String(chatGPT_password, "chatGPT_password")
     # validate_String(chatGPT_resume_chat_title, "chatGPT_resume_chat_title")
     return True
-

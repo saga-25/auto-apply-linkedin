@@ -1,18 +1,3 @@
-'''
-Author:     Sai Vignesh Golla
-LinkedIn:   https://www.linkedin.com/in/saivigneshgolla/
-
-Copyright (C) 2024 Sai Vignesh Golla
-
-License:    GNU Affero General Public License
-            https://www.gnu.org/licenses/agpl-3.0.en.html
-            
-GitHub:     https://github.com/GodsScion/Auto_job_applier_linkedIn
-
-Support me: https://github.com/sponsors/GodsScion
-
-'''
-
 from modules.open_chrome import *
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
@@ -28,7 +13,7 @@ def is_logged_in_GPT():
     try:
         WebDriverWait(driver,2).until(EC.presence_of_element_located((By.ID, "prompt-textarea")))
         return True
-    except Exception as e: 
+    except Exception as e:
         print_lg("Didn't find Prompt text area! So highly likely that not logged in!")
         # print_lg(e)
     try:
@@ -41,8 +26,7 @@ def is_logged_in_GPT():
         print_lg("Very high probability we're on Human Verification Page")
         return False
     return False
-            
-            
+
 
 def login_GPT():
     # Find the username and password fields and fill them with user credentials
@@ -87,11 +71,9 @@ def open_resume_chat():
 
 def enter_prompt(prompt):
     text_input_by_ID(driver, "prompt-textarea", prompt, 4.0)
-    
+
 def create_custom_resume(job_description):
     pass
-
-
 
 
 def resume_main():
@@ -100,12 +82,11 @@ def resume_main():
 
         # If not logged in, perform the login process
         if not is_logged_in_GPT(): login_GPT()
-                
+
         # Start applying to jobs
         open_resume_chat()
         print_lg("Resume Log In worked")
-        
-        
+
 
     except Exception as e:
         print_lg(e)

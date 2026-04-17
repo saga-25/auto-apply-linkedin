@@ -1,14 +1,26 @@
-__pycache__
-.vscode
-.idea
+__pycache__/
+.vscode/
+.idea/
+.venv/
+.DS_Store
 
-all excels
-all resumes
-logs
+# Data files
+all excels/
+all resumes/
+logs/
+tmp/
+scratch/
+old/
 
-old
-
-secrets.py
+# Sensitive config
+config/secrets.py
 config/personals.py
-.venv
+config/apikeys.py
+secrets.py
 apikeys.py
+
+# Log files
+job_application_log.md
+job_revisit_log.md
+jobs_skipped_log.md
+test_job_application_log.md

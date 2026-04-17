@@ -1,25 +1,3 @@
-'''
-Author:     Sai Vignesh Golla
-LinkedIn:   https://www.linkedin.com/in/saivigneshgolla/
-
-Copyright (C) 2024 Sai Vignesh Golla
-
-License:    GNU Affero General Public License
-            https://www.gnu.org/licenses/agpl-3.0.en.html
-            
-GitHub:     https://github.com/GodsScion/Auto_job_applier_linkedIn
-
-Support me: https://github.com/sponsors/GodsScion
-
-'''
-
-
-############### OLD CONFIG FILE - FOR REFERENCE FOR DEVELOPERS - DO NOT USE #################
-
-
-
-###################################################### CONFIGURE YOUR TOOLS HERE ######################################################
-  
 # >>>>>>>>>>> Global Settings <<<<<<<<<<<
 
 # Directory and name of the files where history of applied jobs is saved (Sentence after the last "/" will be considered as the file name).
@@ -30,7 +8,7 @@ logs_folder_path = "logs/"
 # Set the maximum amount of time allowed to wait between each click in secs
 click_gap = 2                      # Enter max allowed secs to wait approximately. (Only Non Negative Integers Eg: 0,1,2,3,....)
 
-# If you want to see Chrome running then set run_in_background as False (May reduce performance). 
+# If you want to see Chrome running then set run_in_background as False (May reduce performance).
 run_in_background = False          # True or False, Note: True or False are case-sensitive ,   If True, this will make pause_at_failed_question, pause_before_submit and run_in_background as False
 
 # If you want to disable extensions then set disable_extensions as True (Better for performance)
@@ -42,26 +20,25 @@ safe_mode = False                  # True or False, Note: True or False are case
 # Do you want scrolling to be smooth or instantaneous? (Can reduce performance if True)
 smooth_scroll = False              # True or False, Note: True or False are case-sensitive
 
-# If enabled (True), the program would keep your screen active and prevent PC from sleeping. Instead you could disable this feature (set it to false) and adjust your PC sleep settings to Never Sleep or a preferred time. 
+# If enabled (True), the program would keep your screen active and prevent PC from sleeping. Instead you could disable this feature (set it to false) and adjust your PC sleep settings to Never Sleep or a preferred time.
 keep_screen_awake = True           # True or False, Note: True or False are case-sensitive (Note: Will temporarily deactivate when any application dialog boxes are present (Eg: Pause before submit, Help needed for a question..))
 
 # Run in undetected mode to bypass anti-bot protections (Preview Feature, UNSTABLE. Recommended to leave it as False)
 undetected_mode = True             # True or False, Note: True or False are case-sensitive
 # Now called as stealth_mode
 
-# Use ChatGPT for resume building (Experimental Feature can break the application. Recommended to leave it as False) 
+# Use ChatGPT for resume building (Experimental Feature can break the application. Recommended to leave it as False)
 use_resume_generator = False       # True or False, Note: True or False are case-sensitive ,   This feature may only work with 'undetected_mode' = True. As ChatGPT website is hosted by CloudFlare which is protected by Anti-bot protections!
-
 
 
 # ----------------------------------------------  AUTO APPLIER  ---------------------------------------------- #
 
 # Login Credentials for LinkedIn
-username = "username@example.com"  # Enter your username in the quotes
-password = "example_password"      # Enter your password in the quotes
+username = "username@example.com"
+password = "example_password"
 
 # These Sentences are Searched in LinkedIn
-# Enter your search terms inside '[ ]' with quotes ' "searching title" ' for each search followed by comma ', ' Eg: ["Software Engineer", "Software Developer", "Selenium Developer"]
+
 search_terms = ["Software Engineer", "Software Developer", "Python Developer", "Selenium Developer", "React Developer", "Java Developer", "Front End Developer", "Full Stack Developer", "Web Developer", "Nodejs Developer"]
 
 # Search location, this will be filled in "City, state, or zip code" search box. If left empty as "", tool will not fill it.
@@ -69,7 +46,7 @@ search_location = ""               # Some valid examples: "", "United States", "
 
 
 # >>>>>>>>>>> Job Search Filters <<<<<<<<<<<
-''' 
+'''
 You could set your preferences or leave them as empty to not select options except for 'True or False' options. Below are some valid examples for leaving them empty:
 
 question_1 = ""                    # answer1, answer2, answer3, etc.
@@ -78,7 +55,7 @@ question_3 = []                    # (dynamic multiple select)
 
 '''
 
-sort_by = ""                       # "Most recent", "Most relevant" or ("" to not select) 
+sort_by = ""                       # "Most recent", "Most relevant" or ("" to not select)
 date_posted = "Past month"         # "Any time", "Past month", "Past week", "Past 24 hours" or ("" to not select)
 salary = ""                        # "$40,000+", "$60,000+", "$80,000+", "$100,000+", "$120,000+", "$140,000+", "$160,000+", "$180,000+", "$200,000+"
 
@@ -88,7 +65,7 @@ experience_level = []              # (multiple select) "Internship", "Entry leve
 job_type = []                      # (multiple select) "Full-time", "Part-time", "Contract", "Temporary", "Volunteer", "Internship", "Other"
 on_site = []                       # (multiple select) "On-site", "Remote", "Hybrid"
 
-companies = []                     # (dynamic multiple select) make sure the name you type in list exactly matches with the company name you're looking for, including capitals. 
+companies = []                     # (dynamic multiple select) make sure the name you type in list exactly matches with the company name you're looking for, including capitals.
                                    # Eg: "7-eleven", "Google","X, the moonshot factory","YouTube","CapitalG","Adometry (acquired by Google)","Meta","Apple","Byte Dance","Netflix", "Snowflake","Mineral.ai","Microsoft","JP Morgan","Barclays","Visa","American Express", "Snap Inc", "JPMorgan Chase & Co.", "Tata Consultancy Services", "Recruiting from Scratch", "Epic", and so on...
 location = []                      # (dynamic multiple select)
 industry = []                      # (dynamic multiple select)
@@ -102,16 +79,15 @@ in_your_network = False            # True or False, Note: True or False are case
 fair_chance_employer = False       # True or False, Note: True or False are case-sensitive
 
 
-
 # >>>>>>>>>>> Easy Apply Questions & Inputs <<<<<<<<<<<
 
 # Phone number (required), make sure it's valid.
-phone_number = "9876543210"        # Enter your 10 digit number in quotes Eg: "9876543210"
+phone_number = "9876543210"
 
 # Give an relative or absolute path of your default resume to be uploaded. If file in not found, will continue using your previously uploaded resume in LinkedIn.
 default_resume_path = "all resumes/default/resume.pdf"      # (In Development)
 
-# What do you want to answer for questions that ask about years of experience you have, this is different from current_experience? 
+# What do you want to answer for questions that ask about years of experience you have, this is different from current_experience?
 years_of_experience = "5"          # A number in quotes Eg: "0","1","2","3","4", etc.
 
 # Do you need visa sponsorship now or in future?
@@ -170,7 +146,6 @@ veteran_status = "Decline"         # "Yes", "No", "Decline"
 ##
 
 
-
 # >>>>>>>>>>> LinkedIn Settings <<<<<<<<<<<
 
 # Do you want to randomize the search order for search_terms?
@@ -194,7 +169,7 @@ bad_words = ["US Citizen","USA Citizen","No C2C", "No Corp2Corp", ".NET", "Embed
 # Do you have an active Security Clearance? (True for Yes and False for No)
 security_clearance = False         # True or False, Note: True or False are case-sensitive
 
-# Do you have a Masters degree? (True for Yes and False for No). If True, the tool will apply to jobs containing the word 'master' in their job description and if it's experience required <= current_experience + 2 and current_experience is not set as -1. 
+# Do you have a Masters degree? (True for Yes and False for No). If True, the tool will apply to jobs containing the word 'master' in their job description and if it's experience required <= current_experience + 2 and current_experience is not set as -1.
 did_masters = True                 # True or False, Note: True or False are case-sensitive
 
 # Avoid applying to jobs if their required experience is above your current_experience. (Set value as -1 if you want to apply to all ignoring their required experience...)
@@ -220,7 +195,7 @@ Note: Will be treated as False if `run_in_background = True`
 # Keep the External Application tabs open? (Note: RECOMMENDED TO LEAVE IT AS TRUE, if you set it false, be sure to CLOSE ALL TABS BEFORE CLOSING THE BROWSER!!!)
 close_tabs = True                  # True or False, Note: True or False are case-sensitive
 
-# After how many number of applications in current search should the bot switch to next search? 
+# After how many number of applications in current search should the bot switch to next search?
 switch_number = 30                 # Only numbers greater than 0... Don't put in quotes
 
 ## Upcoming features (In Development)
@@ -241,8 +216,6 @@ stop_date_cycle_at_24hr = True     # True or False, Note: True or False are case
 ##
 
 
-
-
 # ----------------------------------------------  RESUME GENERATOR (Experimental & In Development)  ---------------------------------------------- #
 
 # Login Credentials for ChatGPT
@@ -255,21 +228,6 @@ chatGPT_resume_chat_title = "Resume review and feedback."
 generated_resume_path = "all resumes/"
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-############################################################################################################
 '''
 THANK YOU for using my tool 😊! Wishing you the best in your job hunt 🙌🏻!
 
@@ -284,4 +242,3 @@ Your support, whether through donations big or small or simply spreading the wor
 Gratefully yours 🙏🏻,
 Sai Vignesh Golla
 '''
-############################################################################################################
