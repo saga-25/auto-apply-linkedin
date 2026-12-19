@@ -2,6 +2,11 @@
 # set NAUKRI_USERNAME / NAUKRI_PASSWORD environment variables, or leave them
 # unset and log in manually when the browser pauses.
 
+# Persistent Chrome profile: log in once and session cookies are reused
+# on every later run. Keep this folder private; it holds your logged-in
+# session. It is gitignored via data/.
+naukri_profile_dir = "data/naukri-profile"
+
 # Safety first: review each application before it is submitted.
 naukri_pause_before_submit = True
 

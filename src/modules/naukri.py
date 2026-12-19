@@ -154,6 +154,11 @@ def already_applied(html):
 # Browser-driving flow (Selenium imported lazily)
 # ---------------------------------------------------------------------------
 
+def is_logged_in(driver):
+    html = (driver.page_source or '').lower()
+    return 'logout' in html or 'my naukri' in html or 'view profile' in html
+
+
 def login(driver, username=None, password=None, manual_pause=True):
     '''Log in to Naukri, or pause for manual login if no credentials.
 
@@ -166,6 +171,10 @@ def login(driver, username=None, password=None, manual_pause=True):
 
     username = username or os.getenv("NAUKRI_USERNAME")
     password = password or os.getenv("NAUKRI_PASSWORD")
+    driver.get(NAUKRI_BASE)
+    time.sleep(2)
+    if is_logged_in(driver):
+        return  # session reused from persistent profile
     driver.get(NAUKRI_LOGIN_URL)
     if not (username and password):
         if manual_pause:

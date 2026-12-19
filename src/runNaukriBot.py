@@ -17,6 +17,7 @@ from config.naukri import (
     naukri_freshness_days,
     naukri_extra_bad_words,
     naukri_screening_answers,
+    naukri_profile_dir,
 )
 from modules.naukri import (
     build_search_url,
@@ -28,8 +29,15 @@ from modules.naukri import (
 
 
 def main():
-    # open_chrome creates the session on import (existing project pattern)
-    from modules.open_chrome import driver
+    # Dedicated persistent profile so the Naukri login is reused.
+    from selenium import webdriver
+    from selenium.webdriver.chrome.options import Options
+    options = Options()
+    profile_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), naukri_profile_dir)
+    os.makedirs(profile_path, exist_ok=True)
+    options.add_argument(f'--user-data-dir={profile_path}')
+    driver = webdriver.Chrome(options=options)
+    driver.maximize_window()
     try:
         login(driver)
         applied = 0
